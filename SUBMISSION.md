@@ -3,7 +3,7 @@
 **Candidate Name:** Shenbaga Balaji  
 **Institution & Roll Identifier:** VIT Chennai | 23BDS1106  
 **GitHub Repository:** https://github.com/shenal19/SENTINEL-AI-development-tracker  
-**Target Commit Hash:** Pending final source-code upload
+**Target Commit Hash:** `44e2b409cdeab71817086fc7b2cfb31d5346e939`
 
 ## 1. Problem Definition
 
@@ -34,7 +34,7 @@ Java 21 and Spring Boot implement ingestion and policy services. PostgreSQL pers
 
 ## 6. Empirical Validation
 
-The repository includes Python evaluator tests, Java service/controller tests, sample events, a verification script and a load-test script reporting throughput and latency percentiles. The Python suite previously passed 8 tests. Java/Maven, PostgreSQL and Docker integration tests have not been executed in the available environment; therefore no end-to-end pass or throughput figure is claimed here. The 100,000-calls/day target requires burst-oriented benchmarking before capacity claims.
+The repository includes Python evaluator tests, Java service/controller tests, sample events, a verification script and a load-test script reporting throughput and latency percentiles. GitHub Actions CI passed on the frozen source commit `44e2b409cdeab71817086fc7b2cfb31d5346e939`: the Java test job and Python contextual-evaluator test job both passed. PostgreSQL/Docker deployment integration and burst-load benchmarking have not been separately demonstrated, so no production-capacity or 100,000-calls/day throughput claim is made. The load-test script reports throughput and latency percentiles when run in a configured environment.
 
 ## 7. Tradeoffs and Scalability
 
