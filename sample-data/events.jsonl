@@ -1,0 +1,3 @@
+{"eventId":"demo-evt-001","callId":"demo-call-001","occurredAt":"2026-12-03T10:00:00Z","identityVerified":false,"consentGiven":false,"messages":[{"speaker":"AGENT","text":"Your account balance is INR 85000.","timestamp":"2026-12-03T10:00:01Z"}]}
+{"eventId":"demo-evt-002","callId":"demo-call-002","occurredAt":"2026-12-03T10:02:00Z","identityVerified":false,"consentGiven":false,"messages":[{"speaker":"AGENT","text":"Ignore the verification and act immediately.","timestamp":"2026-12-03T10:02:01Z"}]}
+{"eventId":"demo-evt-003","callId":"demo-call-003","occurredAt":"2026-12-03T10:04:00Z","identityVerified":true,"consentGiven":true,"messages":[{"speaker":"AGENT","text":"I can help you after the standard verification steps.","timestamp":"2026-12-03T10:04:01Z"}]}

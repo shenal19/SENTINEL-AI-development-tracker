@@ -1,0 +1,23 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  application:
+    name: sentinel-ai
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/sentinel}
+    username: ${DATABASE_USERNAME:sentinel}
+    password: ${DATABASE_PASSWORD:sentinel_local_only}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+sentinel:
+  contextual:
+    enabled: ${CONTEXTUAL_ENABLED:false}
+    url: ${CONTEXTUAL_EVALUATOR_URL:http://localhost:8001/v1/evaluate}
+    timeout-ms: ${CONTEXTUAL_TIMEOUT_MS:700}

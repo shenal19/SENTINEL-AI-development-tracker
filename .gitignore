@@ -1,0 +1,11 @@
+target/\n.idea/\n.vscode/\n*.iml\n.env\n.DS_Store\n
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local environment and benchmark output
+.env.*
+benchmark-results/
