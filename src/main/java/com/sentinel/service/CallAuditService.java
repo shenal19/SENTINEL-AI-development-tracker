@@ -21,7 +21,17 @@ public class CallAuditService {
     private final ObjectMapper objectMapper;
     private final ContextualPolicyClient contextualPolicyClient;
 
-    // Bounded per-process lock striping prevents same-instance requests for one eventId\n    // from racing past the initial read. Database primary-key uniqueness remains the\n    // cross-instance idempotency gate.\n    private final Object[] eventLocks = createEventLocks();\n\n    private static Object[] createEventLocks() {\n        Object[] locks = new Object[256];\n        for (int i = 0; i < locks.length; i++) locks[i] = new Object();\n        return locks;\n    }\n
+    // Bounded per-process lock striping prevents same-instance requests for one eventId
+    // from racing past the initial read. Database primary-key uniqueness remains the
+    // cross-instance idempotency gate.
+    private final Object[] eventLocks = createEventLocks();
+
+    private static Object[] createEventLocks() {
+        Object[] locks = new Object[256];
+        for (int i = 0; i < locks.length; i++) locks[i] = new Object();
+        return locks;
+    }
+
     public CallAuditService(DeterministicPolicyEngine policyEngine,
                             CallAuditRepository repository,
                             ObjectMapper objectMapper,
@@ -32,7 +42,16 @@ public class CallAuditService {
         this.contextualPolicyClient = contextualPolicyClient;
     }
 
-    public EvaluationResult evaluate(CallEvent event) {\n        Objects.requireNonNull(event, "event");\n        int stripe = Math.floorMod(Objects.requireNonNull(event.eventId(), "eventId").hashCode(), eventLocks.length);\n        synchronized (eventLocks[stripe]) {\n            return evaluateUnderEventLock(event);\n        }\n    }\n\n    private EvaluationResult evaluateUnderEventLock(CallEvent event) {\n        Optional<CallAuditEntity> existing = repository.findById(event.eventId());
+    public EvaluationResult evaluate(CallEvent event) {
+        Objects.requireNonNull(event, "event");
+        int stripe = Math.floorMod(Objects.requireNonNull(event.eventId(), "eventId").hashCode(), eventLocks.length);
+        synchronized (eventLocks[stripe]) {
+            return evaluateUnderEventLock(event);
+        }
+    }
+
+    private EvaluationResult evaluateUnderEventLock(CallEvent event) {
+        Optional<CallAuditEntity> existing = repository.findById(event.eventId());
         if (existing.isPresent()) return duplicateOrReject(toRecord(existing.get()), event);
 
         // Contextual findings are additive only. They cannot remove or downgrade deterministic findings.
