@@ -18,7 +18,7 @@ The Python FastAPI evaluator has two modes:
 - The default transparent local heuristic baseline, which is explainable but not a trained model.
 - An optional OpenAI-compatible semantic model adapter, enabled only when configured with a server-side model ID and API key. It treats transcripts as untrusted input, validates model output and requires evidence to be an exact substring of an AGENT message.
 
-Contextual findings are additive and cannot suppress deterministic findings. If the optional model provider is unavailable or returns invalid output, the evaluator falls back to the local heuristic baseline. Semantic model results are advisory and require human review.
+Contextual findings are additive and cannot suppress deterministic findings. If the optional model provider is unavailable or returns invalid output, the evaluator falls back to the local heuristic baseline. Semantic model results are advisory and require human review. When enabled, AGENT transcript text is sent to the configured external provider; obtain privacy and data-processing approval before using non-synthetic transcripts.
 
 ## 3. Reviewer Interface
 
