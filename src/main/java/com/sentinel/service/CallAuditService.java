@@ -83,14 +83,29 @@ public class CallAuditService {
     }
 
     /** Re-evaluates the immutable persisted input; it does not overwrite the original decision. */
-    public Optional<EvaluationResult> replay(String eventId) {
-        return findEvent(eventId).map(record -> {
-            List<Violation> replayed = policyEngine.evaluate(record.event());
-            return new EvaluationResult(eventId, record.event().callId(),
+
+
+/** Re-evaluates the immutable persisted input using both policy engines.
+ * It does not overwrite the original audit decision.
+ */
+public Optional<EvaluationResult> replay(String eventId) {
+    return findEvent(eventId).map(record -> {
+        List<Violation> replayed =
+                new java.util.ArrayList<>(policyEngine.evaluate(record.event()));
+
+        replayed.addAll(contextualPolicyClient.evaluate(record.event()));
+
+        return new EvaluationResult(
+                eventId,
+                record.event().callId(),
                 replayed.isEmpty() ? "NO_VIOLATION" : "FLAGGED",
-                false, Instant.now(), replayed);
-        });
-    }
+                false,
+                Instant.now(),
+                replayed
+        );
+    });
+}
+
 
     private AuditRecord toRecord(CallAuditEntity entity) {
         try {
