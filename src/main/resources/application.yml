@@ -21,3 +21,14 @@ sentinel:
     enabled: ${CONTEXTUAL_ENABLED:false}
     url: ${CONTEXTUAL_EVALUATOR_URL:http://localhost:8001/v1/evaluate}
     timeout-ms: ${CONTEXTUAL_TIMEOUT_MS:700}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: sentinel-ai
