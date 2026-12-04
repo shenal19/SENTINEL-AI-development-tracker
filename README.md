@@ -68,7 +68,7 @@ Then restart the evaluator:
 docker compose up --build -d contextual-evaluator api
 ```
 
-No API key is included in this repository. The adapter treats transcripts as untrusted input, requests structured JSON, restricts output to the two contextual policy IDs, checks that evidence is an exact substring of an AGENT message, and rejects unsupported severity values. It is still an advisory model integration; calibrate it with a representative labelled dataset and human review before operational use. If the provider is unavailable, the service uses the heuristic fallback.
+No API key is included in this repository. The adapter treats transcripts as untrusted input, requests structured JSON, restricts output to the two contextual policy IDs, checks that evidence is an exact substring of an AGENT message, and rejects unsupported severity values. When enabled, AGENT transcript text is sent to the configured external model provider; obtain the required privacy/data-processing approval before enabling it for any non-synthetic transcript. It is still an advisory model integration; calibrate it with a representative labelled dataset and human review before operational use. If the provider is unavailable, the service uses the heuristic fallback.
 
 ## Local development
 
