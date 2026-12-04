@@ -14,13 +14,10 @@ import java.security.MessageDigest;
 
 /**
  * Optional shared-secret API gate for non-health endpoints.
- *
- * Leave SENTINEL_API_KEY unset only for local development. Production deployments
- * must inject a high-entropy secret through a secret manager/environment variable.
+ * Leave SENTINEL_API_KEY unset only for local development.
  */
 @Component
 public class ApiKeyFilter extends OncePerRequestFilter {
-
     private final String configuredKey;
 
     public ApiKeyFilter(@Value("${SENTINEL_API_KEY:}") String configuredKey) {
@@ -39,13 +36,19 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        // No key means local-development mode. Production must set SENTINEL_API_KEY.
         if (configuredKey.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String supplied = request.getHeader("X-API-Key");
+        if (supplied == null) {
+            String authorization = request.getHeader("Authorization");
+            if (authorization != null && authorization.startsWith("Bearer ")) {
+                supplied = authorization.substring(7);
+            }
+        }
+
         boolean valid = supplied != null && MessageDigest.isEqual(
                 configuredKey.getBytes(StandardCharsets.UTF_8),
                 supplied.getBytes(StandardCharsets.UTF_8)
@@ -56,7 +59,7 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             response.setContentType("application/json");
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.getWriter().write(
-                    "{"error":"unauthorized","message":"A valid X-API-Key header is required."}"
+                    "{\"error\":\"unauthorized\",\"message\":\"A valid API key is required.\"}"
             );
             return;
         }
