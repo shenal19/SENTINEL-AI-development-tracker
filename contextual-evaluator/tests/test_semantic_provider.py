@@ -44,7 +44,7 @@ def test_semantic_provider_uses_grounded_agent_evidence(monkeypatch):
     assert findings[0]["confidence"] == 0.91
 
 
-def test_semantic_provider_ignores_un-grounded_or_invalid_findings(monkeypatch):
+def test_semantic_provider_ignores_ungrounded_or_invalid_findings(monkeypatch):
     monkeypatch.setenv("SENTINEL_AI_MODE", "openai-compatible")
     monkeypatch.setenv("SENTINEL_LLM_API_KEY", "test-key")
     monkeypatch.setenv("SENTINEL_LLM_MODEL", "test-model")
