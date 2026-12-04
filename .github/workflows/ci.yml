@@ -47,3 +47,12 @@ jobs:
       - name: Build reviewer dashboard
         working-directory: dashboard
         run: npm run build
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Build all service images
+        run: docker compose build
