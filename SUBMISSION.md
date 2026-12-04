@@ -3,7 +3,8 @@
 **Candidate Name:** Shenbaga Balaji  
 **Institution & Roll Identifier:** VIT Chennai | 23BDS1106  
 **GitHub Repository:** https://github.com/shenal19/SENTINEL-AI-development-tracker  
-**Target Commit Hash:** `44e2b409cdeab71817086fc7b2cfb31d5346e939`
+**Verified backend baseline commit:** `a0d7dbfede23be563146ac00a1ecab7c753371a3`  
+**Follow-up implementation:** `feat/reviewer-dashboard-and-submission-hardening` (pending CI and target-environment verification)
 
 ## 1. Problem Definition
 
@@ -13,15 +14,23 @@ Autonomous voice agents require continuous auditing for policy violations and sa
 
 SENTINEL AI accepts transcript events through a validated REST API, applies deterministic controls, stores the first evaluation, and exposes event lookup, call timelines and replay. Deterministic rules cover illustrative project-defined policies: P001 (unverified financial disclosure), P002 (sensitive-data request without consent) and P004 (confidential-instruction extraction). These are not Yubi internal policies.
 
-A separate Python FastAPI evaluator adds contextual phrase-based findings. It is not a trained LLM. Contextual evaluation is additive and cannot suppress deterministic critical findings. The Java client uses a 700 ms timeout and falls back to deterministic-only evaluation when the evaluator is unavailable or returns invalid data.
+The Python FastAPI evaluator has two modes:
+- The default transparent local heuristic baseline, which is explainable but not a trained model.
+- An optional OpenAI-compatible semantic model adapter, enabled only when configured with a server-side model ID and API key. It treats transcripts as untrusted input, validates model output and requires evidence to be an exact substring of an AGENT message.
 
-## 3. User Interface
+Contextual findings are additive and cannot suppress deterministic findings. If the optional model provider is unavailable or returns invalid output, the evaluator falls back to the local heuristic baseline. Semantic model results are advisory and require human review.
 
-The current milestone exposes REST endpoints. A reviewer dashboard is a future extension and is not claimed as implemented.
+## 3. Reviewer Interface
+
+The follow-up implementation adds a React/Vite reviewer console served through Nginx. It supports event submission, result inspection, evidence/severity display, call timeline lookup and replay. The dashboard is a prototype review interface, not a complete case-management or identity system.
 
 ## 4. Architecture
 
-Java 21 and Spring Boot implement ingestion and policy services. PostgreSQL persists the original event and first evaluation. The event ID is the primary key, providing a database-enforced idempotency gate. A call/time index supports ordered timeline reads. Python 3.12 and FastAPI provide the optional contextual evaluator.
+- Java 21 / Spring Boot: event ingestion, deterministic policy evaluation, audit persistence, timeline and replay endpoints.
+- PostgreSQL: original event and first evaluation persistence; event ID uniqueness provides a database-enforced idempotency gate.
+- Python FastAPI: contextual heuristic baseline and optional external semantic model adapter.
+- React + Vite + Nginx: reviewer console and same-origin API reverse proxy.
+- Spring Boot Actuator + Micrometer Prometheus registry: health and metrics exposition.
 
 ## 5. Invariants, Concurrency and Edge Cases
 
@@ -30,16 +39,23 @@ Java 21 and Spring Boot implement ingestion and policy services. PostgreSQL pers
 - Customer messages are excluded from agent-conduct policy checks.
 - Contextual findings cannot erase deterministic findings.
 - Evaluator timeouts, failures and invalid responses preserve deterministic evaluation.
-- Replay re-runs deterministic rules against the immutable original input; it does not currently rerun contextual evaluation.
+- Replay re-runs deterministic and contextual evaluation against immutable persisted input; it does not overwrite the original audit decision.
+- Optional semantic findings are accepted only for allowed policy IDs/severities and evidence grounded in an AGENT message.
 
 ## 6. Empirical Validation
 
-The repository includes Python evaluator tests, Java service/controller tests, sample events, a verification script and a load-test script reporting throughput and latency percentiles. GitHub Actions CI passed on the frozen source commit `44e2b409cdeab71817086fc7b2cfb31d5346e939`: the Java test job and Python contextual-evaluator test job both passed. PostgreSQL/Docker deployment integration and burst-load benchmarking have not been separately demonstrated, so no production-capacity or 100,000-calls/day throughput claim is made. The load-test script reports throughput and latency percentiles when run in a configured environment.
+The verified backend baseline commit `a0d7dbfede23be563146ac00a1ecab7c753371a3` passed 17 Java tests and 8 Python tests. Local integration checks on that baseline covered PostgreSQL persistence, Java-to-Python contextual evaluation, replay, duplicate ingestion, evaluator failure isolation and 10 simultaneous submissions for one event ID (one original plus nine duplicates).
 
-## 7. Tradeoffs and Scalability
+The follow-up branch adds tests for API-key enforcement and semantic output grounding, plus a React dashboard and Actuator/Prometheus instrumentation. These follow-up changes must pass GitHub Actions CI and be exercised in the target Docker/browser environment before they are represented as verified. Docker Compose deployment and production-scale throughput have not yet been demonstrated. No 100,000-calls/day capacity claim is made.
 
-Deterministic checks prioritize explainability and stable safety behavior but do not provide complete semantic coverage. The contextual evaluator improves coverage heuristically while remaining non-authoritative. PostgreSQL uniqueness protects event idempotency across application instances. Production deployment would additionally require authentication, authorization, encryption, PII controls, retention policies, observability, rate limiting and measured horizontal-scaling tests.
+## 7. Security, Monitoring and Tradeoffs
+
+The follow-up implementation adds an optional shared API-key filter. When `SENTINEL_API_KEY` is unset, the API remains in local-development mode; deployments must configure a high-entropy secret. The dashboard reverse proxy forwards the key server-side. The shared-key gate is not a replacement for OAuth/OIDC, per-user authorization, key rotation, TLS, rate limiting or managed secrets.
+
+Actuator and Prometheus metrics are exposed for operational integration. The Prometheus scrape example uses bearer authentication. Production monitoring still requires protected network placement, dashboards, alert rules, tracing and runbooks.
+
+Deterministic checks prioritize explainability and stable safety behavior but do not provide complete semantic coverage. The optional model adapter can broaden contextual analysis but depends on the external provider and requires a labelled evaluation set, threshold calibration and human review. PostgreSQL uniqueness protects event idempotency across application instances. Production deployment additionally requires encryption, PII controls, retention/deletion policies, access controls, measured horizontal-scaling tests and a formal privacy/security review.
 
 ## 8. AI Assistance Audit Log
 
-AI assistance was used during development. A concrete flaw identified during review was that contextual findings could be present while the aggregate status still appeared clean. The status mapping was corrected so contextual violations produce a flagged result. Java-side validation was also added to reject malformed evaluator findings while preserving deterministic findings. These changes are documented in the source history; reviewers should run the included tests against the frozen source commit.
+AI assistance was used during development. A concrete flaw identified during review was that contextual findings could be present while the aggregate status still appeared clean. The status mapping was corrected so contextual violations produce a flagged result. Java-side validation was added to reject malformed evaluator findings while preserving deterministic findings. The follow-up semantic adapter validates output structure and evidence grounding; it does not treat model output as authoritative.
