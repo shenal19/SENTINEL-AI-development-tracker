@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: sentinel
       POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:-sentinel_local_only}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - sentinel-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -23,8 +23,8 @@ services:
       SENTINEL_LLM_MODEL: ${SENTINEL_LLM_MODEL:-}
       SENTINEL_LLM_API_KEY: ${SENTINEL_LLM_API_KEY:-}
       SENTINEL_LLM_TIMEOUT_SECONDS: ${SENTINEL_LLM_TIMEOUT_SECONDS:-3}
-    ports:
-      - "8001:8001"
+    expose:
+      - "8001"
 
   api:
     build: .
@@ -37,7 +37,7 @@ services:
       CONTEXTUAL_TIMEOUT_MS: "700"
       SENTINEL_API_KEY: ${SENTINEL_API_KEY:-}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,8 +46,10 @@ services:
 
   dashboard:
     build: ./dashboard
+    environment:
+      SENTINEL_API_KEY: ${SENTINEL_API_KEY:-}
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - api
 
