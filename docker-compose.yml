@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_DB: sentinel
       POSTGRES_USER: sentinel
-      POSTGRES_PASSWORD: sentinel_local_only
+      POSTGRES_PASSWORD: ${SENTINEL_DB_PASSWORD:-sentinel_local_only}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - sentinel-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -17,25 +17,41 @@ services:
 
   contextual-evaluator:
     build: ./contextual-evaluator
-    ports:
-      - "8001:8001"
+    environment:
+      SENTINEL_AI_MODE: ${SENTINEL_AI_MODE:-heuristic}
+      SENTINEL_LLM_BASE_URL: ${SENTINEL_LLM_BASE_URL:-https://api.openai.com/v1/chat/completions}
+      SENTINEL_LLM_MODEL: ${SENTINEL_LLM_MODEL:-}
+      SENTINEL_LLM_API_KEY: ${SENTINEL_LLM_API_KEY:-}
+      SENTINEL_LLM_TIMEOUT_SECONDS: ${SENTINEL_LLM_TIMEOUT_SECONDS:-3}
+    expose:
+      - "8001"
 
   api:
     build: .
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/sentinel
       DATABASE_USERNAME: sentinel
-      DATABASE_PASSWORD: sentinel_local_only
+      DATABASE_PASSWORD: ${SENTINEL_DB_PASSWORD:-sentinel_local_only}
       CONTEXTUAL_ENABLED: "true"
       CONTEXTUAL_EVALUATOR_URL: http://contextual-evaluator:8001/v1/evaluate
       CONTEXTUAL_TIMEOUT_MS: "700"
+      SENTINEL_API_KEY: ${SENTINEL_API_KEY:-}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
       contextual-evaluator:
         condition: service_started
+
+  dashboard:
+    build: ./dashboard
+    environment:
+      SENTINEL_API_KEY: ${SENTINEL_API_KEY:-}
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - api
 
 volumes:
   sentinel-postgres:
