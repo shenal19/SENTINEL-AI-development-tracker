@@ -179,7 +179,7 @@ function App() {
           <form onSubmit={submitEvent}>
             <label className="field-label" htmlFor="payload">EVENT PAYLOAD <span>JSON</span></label>
             <textarea id="payload" className="code-input" spellCheck="false" value={payloadText} onChange={e => setPayloadText(e.target.value)} />
-            <div className="form-footer"><span>POST /api/v1/calls/evaluate</span><button className="primary-button" type="submit" disabled={busy !== "" || health.state !== "online"}>{busy === "evaluate" ? "Evaluating…" : "Run evaluation"} <b>→</b></button></div>
+            <div className="form-footer"><span>POST /api/v1/calls/evaluate</span><button className="primary-button" type="submit" disabled={busy !== ""}>{busy === "evaluate" ? "Evaluating…" : "Run evaluation"} <b>→</b></button></div>
           </form>
         </article>
 
