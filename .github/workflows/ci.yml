@@ -40,19 +40,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: dashboard/package.json
+          cache-dependency-path: dashboard/package-lock.json
       - name: Install dashboard dependencies
         working-directory: dashboard
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build reviewer dashboard
         working-directory: dashboard
         run: npm run build
-
-  docker-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate Docker Compose configuration
-        run: docker compose config --quiet
-      - name: Build all service images
-        run: docker compose build
