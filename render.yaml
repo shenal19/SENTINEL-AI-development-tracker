@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: sentinel-evaluator
+    runtime: docker
+    repo: https://github.com/shenal19/SENTINEL-AI-development-tracker
+    branch: main
+    dockerContext: ./contextual-evaluator
+    dockerfilePath: ./contextual-evaluator/Dockerfile
+    dockerCommand: uvicorn app:app --host 0.0.0.0 --port 10000
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: web
+    name: sentinel-api
+    runtime: docker
+    repo: https://github.com/shenal19/SENTINEL-AI-development-tracker
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/v1/calls/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SERVER_PORT
+        value: "8080"
+      - key: DATABASE_URL
+        value: jdbc:postgresql://${{sentinel-db.host}}:${{sentinel-db.port}}/${{sentinel-db.database}}
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: sentinel-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: sentinel-db
+          property: password
+      - key: CONTEXTUAL_ENABLED
+        value: "true"
+      - key: CONTEXTUAL_EVALUATOR_URL
+        value: http://sentinel-evaluator:10000/v1/evaluate
+      - key: CONTEXTUAL_TIMEOUT_MS
+        value: "700"
+      - key: SENTINEL_API_KEY
+        sync: false
+
+databases:
+  - name: sentinel-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
