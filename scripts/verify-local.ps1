@@ -37,8 +37,13 @@ function Invoke-Sentinel {
         $webResponse = $_.Exception.Response
         if ($null -eq $webResponse) { throw }
         $statusCode = [int]$webResponse.StatusCode
-        $reader = [System.IO.StreamReader]::new($webResponse.GetResponseStream())
-        try { $content = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        if ($webResponse -is [System.Net.Http.HttpResponseMessage]) {
+            $content = $webResponse.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        }
+        else {
+            $reader = [System.IO.StreamReader]::new($webResponse.GetResponseStream())
+            try { $content = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        }
     }
 
     $data = $null
@@ -98,7 +103,8 @@ Assert-Equal $duplicate.Data.duplicate $true "Identical retry is marked duplicat
 # 4. Timeline must contain exactly one persisted event.
 $timeline = Invoke-Sentinel -Method GET -Path ("/api/v1/calls/" + [uri]::EscapeDataString($callId) + "/timeline")
 Assert-Equal $timeline.StatusCode 200 "Call timeline returns HTTP 200"
-Assert-Equal @($timeline.Data).Count 1 "Timeline contains one persisted event"
+$timelineCount = @($timeline.Data).Count
+Assert-Equal $timelineCount 1 "Timeline contains one persisted event"
 
 # 5. Replay must return a fresh evaluation without overwriting the first decision.
 $replay = Invoke-Sentinel -Method POST -Path ("/api/v1/calls/events/" + [uri]::EscapeDataString($eventId) + "/replay")
