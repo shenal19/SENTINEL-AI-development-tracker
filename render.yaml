@@ -19,6 +19,7 @@ services:
     branch: main
     dockerContext: .
     dockerfilePath: ./Dockerfile
+    dockerCommand: "sh -c 'export DATABASE_URL=jdbc:postgresql://\u0024{DB_HOST}:\u0024{DB_PORT}/\u0024{DB_NAME}; exec java -XX:MaxRAMPercentage=75.0 -jar /app/app.jar'"
     plan: free
     region: singapore
     healthCheckPath: /api/v1/calls/health
@@ -28,8 +29,18 @@ services:
         value: "8080"
       - key: SERVER_PORT
         value: "8080"
-      - key: DATABASE_URL
-        value: jdbc:postgresql://${{sentinel-db.host}}:${{sentinel-db.port}}/${{sentinel-db.database}}
+      - key: DB_HOST
+        fromDatabase:
+          name: sentinel-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: sentinel-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: sentinel-db
+          property: database
       - key: DATABASE_USERNAME
         fromDatabase:
           name: sentinel-db
