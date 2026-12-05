@@ -226,9 +226,6 @@ The repository also includes `scripts/verify.sh` for the Java and Python test su
 - No production throughput or 100,000-calls/day capacity claim is made.
 - Production use needs a threat model, privacy review, encryption, retention/deletion controls, per-role access, model evaluation, load testing, tracing, alerting and operational runbooks.
 
-## Docker status
-
-Docker files and the Compose workflow are retained for a future deployment path, but Docker Desktop is currently unavailable on the development machine. **Do not block local development or the demo on Docker.** Use the local-process workflow above. The hosted CI runner has already validated the Compose configuration and built the images.
 
 ## Challenge submission details
 
