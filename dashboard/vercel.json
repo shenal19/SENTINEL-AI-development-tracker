@@ -1,6 +1,12 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/v1/calls/:path*",
+      "destination": "/api/proxy?path=v1/calls/:path*"
+    }
+  ],
   "functions": {
-    "api/[...path].js": {
+    "api/proxy.js": {
       "maxDuration": 30
     }
   }
