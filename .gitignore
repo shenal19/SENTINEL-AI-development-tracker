@@ -16,3 +16,7 @@ venv/
 .env.*
 !.env.example
 benchmark-results/
+
+# Dashboard dependencies and build output
+/dashboard/node_modules/
+/dashboard/dist/
