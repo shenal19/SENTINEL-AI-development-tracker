@@ -2,7 +2,6 @@ package com.sentinel.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sentinel.domain.*;
-import com.sentinel.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -10,9 +9,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -22,6 +21,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CallIngestionControllerTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+
+    @Test void healthEndpointReturnsDashboardCompatibleJson() throws Exception {
+        mvc.perform(get("/api/v1/calls/health"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.status").value("UP"))
+            .andExpect(jsonPath("$.service").value("sentinel-ai-ingestion"));
+    }
 
     @Test void acceptsAndFlagsAValidCall() throws Exception {
         var event = new CallEvent("api-evt-1", "api-call-1", Instant.now(), false, false,

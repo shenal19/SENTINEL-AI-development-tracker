@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/calls")
@@ -39,5 +40,7 @@ public class CallIngestionController {
     }
 
     @GetMapping("/health")
-    public String health() { return "SENTINEL AI ingestion module is running"; }
+    public Map<String, String> health() {
+        return Map.of("status", "UP", "service", "sentinel-ai-ingestion");
+    }
 }
