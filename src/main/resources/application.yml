@@ -1,10 +1,10 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
 spring:
   application:
     name: sentinel-ai
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/sentinel}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sentinel}
     username: ${DATABASE_USERNAME:sentinel}
     password: ${DATABASE_PASSWORD:sentinel_local_only}
     driver-class-name: org.postgresql.Driver
