@@ -6,7 +6,6 @@ services:
     branch: main
     dockerContext: ./contextual-evaluator
     dockerfilePath: ./contextual-evaluator/Dockerfile
-    dockerCommand: uvicorn app:app --host 0.0.0.0 --port 10000
     plan: free
     region: singapore
     healthCheckPath: /health
@@ -19,16 +18,11 @@ services:
     branch: main
     dockerContext: .
     dockerfilePath: ./Dockerfile
-    dockerCommand: "sh -c 'export DATABASE_URL=jdbc:postgresql://\u0024{DB_HOST}:\u0024{DB_PORT}/\u0024{DB_NAME}; exec java -XX:MaxRAMPercentage=75.0 -jar /app/app.jar'"
     plan: free
     region: singapore
     healthCheckPath: /api/v1/calls/health
     autoDeploy: true
     envVars:
-      - key: PORT
-        value: "8080"
-      - key: SERVER_PORT
-        value: "8080"
       - key: DB_HOST
         fromDatabase:
           name: sentinel-db
@@ -52,9 +46,9 @@ services:
       - key: CONTEXTUAL_ENABLED
         value: "true"
       - key: CONTEXTUAL_EVALUATOR_URL
-        value: http://sentinel-evaluator:10000/v1/evaluate
+        value: https://sentinel-evaluator.onrender.com/v1/evaluate
       - key: CONTEXTUAL_TIMEOUT_MS
-        value: "700"
+        value: "15000"
       - key: SENTINEL_API_KEY
         sync: false
 
