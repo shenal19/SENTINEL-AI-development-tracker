@@ -8,6 +8,22 @@ SENTINEL AI is a prototype audit platform for autonomous voice-agent transcript 
 
 ## Product overview
 
+## Live evaluator demo
+
+**Production dashboard:** https://sentinel-ai-dashboard-tan.vercel.app/
+
+Evaluators can open the deployed reviewer console to submit the included synthetic event, inspect the deterministic policy decision and evidence, view the persisted call timeline, and replay an event. The deployed demo uses synthetic data only; do not submit real customer transcripts or personal information.
+
+The production workflow has been manually verified:
+- Dashboard loads and reports the live API connection as UP.
+- Synthetic event submission returns an evaluation result.
+- The sample unverified financial disclosure is flagged by deterministic policy P001 with evidence.
+- The event is persisted and appears in the call timeline.
+- Replay returns a fresh evaluation without replacing the original audit decision.
+- A compliant synthetic event follows the non-flagged path.
+
+The dashboard is hosted on Vercel. The Spring Boot API, Python contextual evaluator and PostgreSQL database are hosted on Render. Free-tier services may need a short wake-up period after inactivity.
+
 - **Ingestion API:** validates transcript events and supports idempotent event delivery.
 - **Deterministic policy engine:** evaluates explicit safety invariants and remains authoritative.
 - **Contextual evaluator:** uses a transparent local heuristic baseline by default; an OpenAI-compatible semantic model endpoint is optional.
@@ -206,7 +222,7 @@ The repository also includes `scripts/verify.sh` for the Java and Python test su
 - Policies are illustrative and require domain-owner approval before real use.
 - The dashboard is a reviewer prototype, not a full case-management or identity system.
 - The shared API key is not enterprise authentication/authorization.
-- A live local end-to-end walkthrough (dashboard → API → evaluator → PostgreSQL → timeline/replay) and browser behavior still need manual verification.
+- The deployed demo is a prototype and has not undergone production security, privacy, load or resilience certification.
 - No production throughput or 100,000-calls/day capacity claim is made.
 - Production use needs a threat model, privacy review, encryption, retention/deletion controls, per-role access, model evaluation, load testing, tracing, alerting and operational runbooks.
 
