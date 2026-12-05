@@ -95,7 +95,17 @@ npm run dev
 
 Open the local URL printed by Vite (normally http://127.0.0.1:5173). The Vite development proxy forwards `/api` requests to `http://127.0.0.1:8081`.
 
-### 4. Stop the local services
+### 4. Verify the live local workflow
+
+After PostgreSQL, the evaluator and API are running, open another PowerShell terminal at the repository root:
+
+```powershell
+.\scripts\verify-local.ps1
+```
+
+The script uses unique synthetic event/call IDs and checks the JSON health contract, deterministic P001 finding, duplicate/idempotency response, PostgreSQL-backed timeline, replay and preservation of the original stored decision. It does not delete or reset existing records. If the API is protected, set `$env:SENTINEL_API_KEY` in that terminal before running it. A successful run prints a PASS line for every check.
+
+### 5. Stop the local services
 
 Use `Ctrl+C` in each of the three service terminals. PostgreSQL remains managed by your existing local PostgreSQL installation.
 
