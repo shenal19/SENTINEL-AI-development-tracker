@@ -70,8 +70,33 @@ function App() {
     const text = await response.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
-    if (!response.ok) throw new Error(data?.message || data?.error || `Request failed (HTTP ${response.status})`);
+    if (!response.ok) {
+      const error = new Error(data?.message || data?.error || `Request failed (HTTP ${response.status})`);
+      error.status = response.status;
+      error.code = data?.error;
+      throw error;
+    }
     return data;
+  }
+
+  // Render's free backend may take over a minute to wake after inactivity.
+  // Retry transient proxy timeouts; eventId idempotency prevents duplicate audit rows.
+  async function requestJsonWithRetry(url, options = {}, attempts = 6) {
+    let lastError;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        return await requestJson(url, options);
+      } catch (err) {
+        lastError = err;
+        const transient = [502, 503, 504].includes(err.status)
+          || err.code === "upstream_unavailable"
+          || /timeout|timed out|aborted|network error/i.test(err.message || "");
+        if (!transient || attempt === attempts) throw err;
+        setNotice(`The free API is waking up. Retrying automatically (${attempt}/${attempts - 1})…`);
+        await new Promise(resolve => window.setTimeout(resolve, 2000));
+      }
+    }
+    throw lastError;
   }
 
   async function loadTimeline(id = callId) {
@@ -94,7 +119,7 @@ function App() {
     setNotice("");
     try {
       const parsed = JSON.parse(payloadText);
-      const data = await requestJson(`${API}/evaluate`, { method: "POST", body: JSON.stringify(parsed) });
+      const data = await requestJsonWithRetry(`${API}/evaluate`, { method: "POST", body: JSON.stringify(parsed) });
       setResult(data);
       setEventId(data.eventId || parsed.eventId || "");
       setCallId(data.callId || parsed.callId || "");
